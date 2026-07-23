@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>B2 Return User — Clear Button Comparison</title>
+<title>Investment Case — One-liner Explorations</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
   html, body { background:#161616; }
@@ -15,27 +15,64 @@
   }
   .hint {
     font-size:12px; color:#7A7A7A; text-align:center;
-    margin: 0 auto 40px; max-width:640px;
+    margin: 0 auto 40px; max-width:680px; line-height:1.6;
   }
-  .board {
+  .view { display:none; }
+  .view.active {
     display:flex; flex-wrap:wrap; gap:48px 44px;
     justify-content:center; align-items:flex-start;
-    margin:0 auto;
   }
   .caption {
     font-size:12px; color:#929292; letter-spacing:.02em;
-    margin-bottom:12px;
+    margin-bottom:12px; max-width:393px;
   }
   .badge {
     display:inline-block; margin-left:8px; padding:2px 6px;
     font-size:9px; letter-spacing:.08em;
     color:#000000; background:#C7C7C7;
   }
-  .notes { width:393px; margin-top:12px; font-size:12px; line-height:1.55; }
+  .notes { width:393px; margin-top:16px; font-size:12px; line-height:1.55; }
   .notes .pro { color:#9A9A9A; }
   .notes .con { color:#6E6E6E; }
   .notes .pro + .con { margin-top:6px; }
   .notes .why { color:#C7C7C7; margin-top:8px; }
+
+  /* ------------------------------------------------ burger menu */
+  .burger {
+    position:fixed; top:20px; left:20px; z-index:640;
+    width:38px; height:38px;
+    background:#111111; outline:1px solid #262626; border:none;
+    cursor:pointer;
+    display:flex; flex-direction:column; gap:5px;
+    align-items:center; justify-content:center;
+  }
+  .burger span { display:block; width:16px; height:1px; background:#C7C7C7; }
+  .menu-backdrop {
+    position:fixed; inset:0; background:rgba(0,0,0,.5);
+    opacity:0; pointer-events:none; transition:opacity 200ms;
+    z-index:620;
+  }
+  body.menu-open .menu-backdrop { opacity:1; pointer-events:auto; }
+  .menu {
+    position:fixed; top:0; left:0; bottom:0; width:270px;
+    background:#111111; outline:1px solid #262626; z-index:630;
+    padding:76px 0 20px;
+    transform:translateX(-100%);
+    transition:transform 240ms cubic-bezier(.32,.72,0,1);
+  }
+  body.menu-open .menu { transform:translateX(0); }
+  .nav-label {
+    font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:#565B5E; padding:0 18px 8px;
+  }
+  .nav-item {
+    display:block; width:100%; text-align:left;
+    background:none; border:none; font-family:inherit; cursor:pointer;
+    font-size:12.5px; color:#929292; padding:9px 18px; line-height:1.35;
+  }
+  .nav-item:hover { color:#C7C7C7; }
+  .nav-item.active { color:#FFFFFF; background:#1C1C1C; }
+  .nav-sep { height:1px; background:#1C1C1C; margin:10px 0 14px; }
 
   /* ------------------------------------------------ artboard / phone */
   .phone {
@@ -46,6 +83,17 @@
     display:flex; flex-direction:column;
     overflow:hidden;
   }
+
+  /* multi-screen phone (Flow 2) */
+  .phone.multi .scr {
+    position:absolute; inset:0;
+    background:#0F0F0F;
+    display:flex; flex-direction:column;
+    transition:transform 300ms cubic-bezier(.32,.72,0,1);
+  }
+  .phone.multi .scr2 { transform:translateX(100%); }
+  .phone.multi.page2 .scr1 { transform:translateX(-100%); }
+  .phone.multi.page2 .scr2 { transform:translateX(0); }
 
   /* top bar */
   .topbar {
@@ -74,7 +122,59 @@
 
   .divider { flex:0 0 1px; background:#1C1C1C; }
 
-  /* utility row: clear (left) · toast (center) · copy + paste (right) */
+  /* ------------------------------------------------ one-liner field */
+  .ol-block { flex:0 0 auto; padding:12px 20px 22px; }
+  .ol-head {
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:8px;
+  }
+  .ol-label { font-size:11px; color:#565B5E; }
+  .ol-input {
+    display:block; width:100%;
+    background:transparent; border:none; outline:none;
+    border-bottom:1px solid #262626;
+    padding:10px 0 10px;
+    font-family:inherit; font-size:14px;
+    color:#FFFFFF; caret-color:#FFFFFF;
+    transition:border-color 150ms;
+  }
+  .ol-input::placeholder { color:#565B5E; }
+  .ol-input:focus { border-bottom-color:#3F3F3F; }
+  .ol-foot { display:flex; justify-content:flex-end; margin-top:8px; }
+  .ol-count { font-size:10px; color:#565B5E; }
+
+  /* one-liner as its own page (Flow 2, screen 2) */
+  .ol-page { flex:1 1 0; min-height:0; padding:16px 20px 8px; position:relative; }
+  .ol-prompt { font-size:13px; line-height:1.6; color:#929292; margin-bottom:24px; }
+  .ol-page .ol-input { font-size:15px; }
+
+  /* ------------------------------------------------ dashboard preview */
+  .dash-preview { width:393px; margin-top:16px; }
+  .dash-preview.inpage { width:auto; margin-top:30px; }
+  .dp-label {
+    font-size:10px; letter-spacing:.1em; text-transform:uppercase;
+    color:#565B5E; margin-bottom:8px;
+  }
+  .dp-card { background:#0F0F0F; outline:1px solid #262626; padding:13px 16px 14px; }
+  .dash-preview.inpage .dp-card { background:#141414; }
+  .dp-grid {
+    display:grid; grid-template-columns:1fr auto auto;
+    column-gap:12px; row-gap:4px; align-items:baseline;
+  }
+  .dp-tick { font-size:14px; font-weight:600; color:#FFFFFF; }
+  .dp-tick .wt { font-size:11px; font-weight:400; color:#929292; margin-left:6px; }
+  .dp-class { font-size:11.5px; color:#7A7A7A; }
+  .dp-price { text-align:right; font-size:12.5px; color:#FFFFFF; }
+  .dp-chg { text-align:right; font-size:12px; color:#565B5E; }
+  .dp-price.sub { font-size:11.5px; color:#7A7A7A; }
+  .dp-chg.sub { font-size:11.5px; }
+  .dp-one {
+    margin-top:10px; font-size:12.5px; line-height:1.5; color:#C7C7C7;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .dp-one.empty { color:#565B5E; }
+
+  /* ------------------------------------------------ utility row */
   .paste-row {
     flex:0 0 auto; position:relative;
     display:flex; justify-content:flex-end; align-items:center;
@@ -117,6 +217,8 @@
     pointer-events:none; white-space:nowrap; z-index:110;
   }
   .toast.show { opacity:1; }
+  /* toast floating on a screen without a utility row */
+  .toast.toast-free { top:150px; transform:translateX(-50%); }
 
   /* composer */
   .composer { flex:1 1 0; min-height:0; padding:12px 20px 8px; }
@@ -125,7 +227,9 @@
     background:transparent; border:none; outline:none; resize:none;
     font-family:inherit; font-size:15px; line-height:1.6;
     color:#FFFFFF; caret-color:#FFFFFF;
+    scrollbar-width:none;
   }
+  .composer textarea::-webkit-scrollbar { display:none; }
   .composer textarea::placeholder { color:#565B5E; }
 
   /* bottom action bar */
@@ -194,11 +298,223 @@
 </head>
 <body>
 
-<div class="hint">B2 · Return user — a saved investment case is loaded, so there's no Add Later. Two treatments of the Clear control: boxed button vs. text only.</div>
+<button class="burger" aria-label="Menu"><span></span><span></span><span></span></button>
+<div class="menu-backdrop"></div>
+<nav class="menu">
+  <div class="nav-label">One-liner explorations</div>
+  <button class="nav-item active" data-target="viewFlow1">Flow 1 · Inline on the case page</button>
+  <button class="nav-item" data-target="viewFlow2">Flow 2 · Its own page (step 4 / 7)</button>
+  <div class="nav-sep"></div>
+  <div class="nav-label">Earlier</div>
+  <button class="nav-item" data-target="viewClear">Clear button comparison</button>
+</nav>
 
-<div class="board">
+<div class="hint">☰ menu (top left) switches flows. The one-liner is typed by the user, always editable, and displayed on the main dashboard — the preview card updates live as you type. Capped at 40 chars so it always fits on a single dashboard line.</div>
 
-  <!-- ============================================================ version 1: boxed clear -->
+<!-- ============================================================ FLOW 1 · inline -->
+<div class="view active" id="viewFlow1">
+  <div class="cell">
+    <div class="caption">Flow 1 · One-liner lives inside the investment case page <span class="badge">MY LEAN</span></div>
+    <div class="phone" id="phoneF1">
+      <div class="topbar">
+        <button class="back" aria-label="Back">&#8249;</button>
+      </div>
+      <div class="header">
+        <div class="h-top">
+          <div>
+            <div class="title">Investment case</div>
+            <div class="step"><span class="n">3</span> <span class="d">/ 6</span></div>
+          </div>
+          <div class="meta">
+            <div class="tick">AAPL</div>
+            <div class="px">192.33 CAD <span class="chg">&minus;0.01%</span></div>
+            <div class="tag">Compounder &middot; Core Position</div>
+          </div>
+        </div>
+      </div>
+      <div class="ol-block">
+        <div class="ol-head">
+          <span class="ol-label">One-liner &middot; shown on your dashboard</span>
+        </div>
+        <input class="ol-input" maxlength="40" spellcheck="false"
+               placeholder="Sum up your case in one line">
+        <div class="ol-foot"><span class="ol-count">0 / 40</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="paste-row">
+        <button class="clear-text js-clear">Clear</button>
+        <div class="toast"></div>
+        <button class="copy js-copy" aria-label="Copy">
+          <svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1.5" y="1.5" width="9" height="11" stroke="#565B5E"/>
+            <rect x="5.5" y="5.5" width="9" height="11" fill="#0F0F0F" stroke="#565B5E"/>
+          </svg>
+        </button>
+        <button class="paste" aria-label="Paste">
+          <svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2.5" y="3.5" width="11" height="13" stroke="#565B5E"/>
+            <rect x="5.5" y="1.5" width="5" height="4" fill="#0F0F0F" stroke="#565B5E"/>
+          </svg>
+        </button>
+      </div>
+      <div class="composer">
+        <textarea aria-label="Investment case" placeholder="Add your investment case: The research and analysis behind this position. A strong case typically covers your thesis, kill criteria, intrinsic value, and margin of safety.">Thesis: Apple compounds free cash flow through an ecosystem that raises switching costs every year. Services (~70% gross margin) keeps mixing the business up while the installed base grows.
+
+Kill criteria: Services growth below 8% for two consecutive years, or premium iPhone share loss that Services can't offset.
+
+Intrinsic value: ~210 CAD base case on 15x FY27 FCF. Margin of safety is thin at today's price — sized as a core position I add to on drawdowns.</textarea>
+      </div>
+      <div class="bar">
+        <button class="close js-close">Close</button>
+        <button class="arrow" aria-label="Continue">&#8594;</button>
+      </div>
+      <div class="kb-wrap"><div class="kb"></div></div>
+      <div class="home"></div>
+    </div>
+    <div class="dash-preview">
+      <div class="dp-label">Dashboard preview — updates as you type</div>
+      <div class="dp-card">
+        <div class="dp-grid">
+          <span class="dp-tick">AAPL <span class="wt">18% WT</span></span>
+          <span class="dp-price">192.33 CAD</span>
+          <span class="dp-chg">&minus;0.01%</span>
+          <span class="dp-class">Compounder</span>
+          <span class="dp-price sub">135.10 USD</span>
+          <span class="dp-chg sub">&minus;0.2%</span>
+        </div>
+        <div class="dp-one empty">Your one-liner will appear here.</div>
+      </div>
+    </div>
+    <div class="notes">
+      <div class="pro">+ "Always editable" is literal — open the case, tweak the sentence, done, no extra page</div>
+      <div class="pro">+ The one-liner and the full memo sit in one view: write the summary with the case in front of you</div>
+      <div class="pro">+ Adds zero steps to the 6-step memo flow</div>
+      <div class="con">− Case page gains a block; the composer loses some headroom</div>
+      <div class="con">− An optional in-place field is easier to leave blank than a dedicated step</div>
+      <div class="why">★ My lean — the spec's own parenthetical ("one-liner is always editable") is an inline property; the dashboard preview supplies the motivation without forcing a step.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ FLOW 2 · own page -->
+<div class="view" id="viewFlow2">
+  <div class="cell">
+    <div class="caption">Flow 2 · One-liner as its own page — memo grows to 7 steps. Tap &#8594; on the case page to advance.</div>
+    <div class="phone multi" id="phoneF2">
+
+      <!-- screen 1: investment case -->
+      <div class="scr scr1" data-arrow="next">
+        <div class="topbar">
+          <button class="back" aria-label="Back">&#8249;</button>
+        </div>
+        <div class="header">
+          <div class="h-top">
+            <div>
+              <div class="title">Investment case</div>
+              <div class="step"><span class="n">3</span> <span class="d">/ 7</span></div>
+            </div>
+            <div class="meta">
+              <div class="tick">AAPL</div>
+              <div class="px">192.33 CAD <span class="chg">&minus;0.01%</span></div>
+              <div class="tag">Compounder &middot; Core Position</div>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="paste-row">
+          <button class="clear-text js-clear">Clear</button>
+          <div class="toast"></div>
+          <button class="copy js-copy" aria-label="Copy">
+            <svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="1.5" y="1.5" width="9" height="11" stroke="#565B5E"/>
+              <rect x="5.5" y="5.5" width="9" height="11" fill="#0F0F0F" stroke="#565B5E"/>
+            </svg>
+          </button>
+          <button class="paste" aria-label="Paste">
+            <svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="2.5" y="3.5" width="11" height="13" stroke="#565B5E"/>
+              <rect x="5.5" y="1.5" width="5" height="4" fill="#0F0F0F" stroke="#565B5E"/>
+            </svg>
+          </button>
+        </div>
+        <div class="composer">
+          <textarea aria-label="Investment case" placeholder="Add your investment case: The research and analysis behind this position. A strong case typically covers your thesis, kill criteria, intrinsic value, and margin of safety.">Thesis: Apple compounds free cash flow through an ecosystem that raises switching costs every year. Services (~70% gross margin) keeps mixing the business up while the installed base grows.
+
+Kill criteria: Services growth below 8% for two consecutive years, or premium iPhone share loss that Services can't offset.
+
+Intrinsic value: ~210 CAD base case on 15x FY27 FCF. Margin of safety is thin at today's price — sized as a core position I add to on drawdowns.</textarea>
+        </div>
+        <div class="bar">
+          <button class="close js-close">Close</button>
+          <button class="arrow" aria-label="Continue">&#8594;</button>
+        </div>
+        <div class="kb-wrap"><div class="kb"></div></div>
+      </div>
+
+      <!-- screen 2: one-liner page -->
+      <div class="scr scr2" data-back="prev">
+        <div class="topbar">
+          <button class="back" aria-label="Back">&#8249;</button>
+        </div>
+        <div class="header">
+          <div class="h-top">
+            <div>
+              <div class="title">One-liner</div>
+              <div class="step"><span class="n">4</span> <span class="d">/ 7</span></div>
+            </div>
+            <div class="meta">
+              <div class="tick">AAPL</div>
+              <div class="px">192.33 CAD <span class="chg">&minus;0.01%</span></div>
+              <div class="tag">Compounder &middot; Core Position</div>
+            </div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="ol-page">
+          <div class="ol-prompt">Boil your memo down to one line. It sits under the ticker on your dashboard — a standing reminder of why you own this position.</div>
+          <input class="ol-input" maxlength="40" spellcheck="false"
+                 placeholder="One line on why you own it">
+          <div class="ol-foot"><span class="ol-count">0 / 40</span></div>
+          <div class="dash-preview inpage">
+            <div class="dp-label">Dashboard preview</div>
+            <div class="dp-card">
+              <div class="dp-grid">
+                <span class="dp-tick">AAPL <span class="wt">18% WT</span></span>
+                <span class="dp-price">192.33 CAD</span>
+                <span class="dp-chg">&minus;0.01%</span>
+                <span class="dp-class">Compounder</span>
+                <span class="dp-price sub">135.10 USD</span>
+                <span class="dp-chg sub">&minus;0.2%</span>
+              </div>
+              <div class="dp-one empty">Your one-liner will appear here.</div>
+            </div>
+          </div>
+          <div class="toast toast-free"></div>
+        </div>
+        <div class="bar">
+          <button class="close js-close">Close</button>
+          <button class="arrow" aria-label="Continue">&#8594;</button>
+        </div>
+        <div class="kb-wrap"><div class="kb"></div></div>
+      </div>
+
+      <div class="home"></div>
+    </div>
+    <div class="notes">
+      <div class="pro">+ A dedicated moment — forces the "boil your thinking down" pause Aidan described</div>
+      <div class="pro">+ Room for the explanation and the dashboard preview without crowding the case</div>
+      <div class="pro">+ Case page stays exactly as it is today</div>
+      <div class="con">− Memo flow grows from 6 to 7 steps</div>
+      <div class="con">− "Edit any time" now costs a page visit — the sentence lives apart from the memo it summarizes</div>
+      <div class="con">− Gate risk: users type a throwaway line just to get past step 4</div>
+      <div class="why">Strongest as a first-run moment; weakest as the everyday editing surface.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ CLEAR COMPARISON (earlier) -->
+<div class="view" id="viewClear">
+
   <div class="cell">
     <div class="caption">V1 · "Clear" as a boxed button</div>
     <div class="phone" id="phoneBox">
@@ -256,7 +572,6 @@ Intrinsic value: ~210 CAD base case on 15x FY27 FCF. Margin of safety is thin at
     </div>
   </div>
 
-  <!-- ============================================================ version 2: text-only clear -->
   <div class="cell">
     <div class="caption">V2 · "Clear" as text only</div>
     <div class="phone" id="phoneText">
@@ -321,6 +636,27 @@ Intrinsic value: ~210 CAD base case on 15x FY27 FCF. Margin of safety is thin at
 (function () {
   'use strict';
 
+  /* ---------------------------------------------- burger menu */
+  var burger = document.querySelector('.burger');
+  var backdrop = document.querySelector('.menu-backdrop');
+  burger.addEventListener('click', function () {
+    document.body.classList.toggle('menu-open');
+  });
+  backdrop.addEventListener('click', function () {
+    document.body.classList.remove('menu-open');
+  });
+  document.querySelectorAll('.nav-item').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.nav-item').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      document.querySelectorAll('.view').forEach(function (v) {
+        v.classList.toggle('active', v.id === btn.dataset.target);
+      });
+      document.body.classList.remove('menu-open');
+      window.scrollTo(0, 0);
+    });
+  });
+
   /* ---------------------------------------------- keyboard builder */
   function buildKeyboard(kb) {
     var done = document.createElement('div');
@@ -361,19 +697,26 @@ Intrinsic value: ~210 CAD base case on 15x FY27 FCF. Margin of safety is thin at
     kb.appendChild(keys);
   }
 
-  /* ---------------------------------------------- per-phone wiring */
-  function initPhone(phone) {
-    var ta      = phone.querySelector('textarea');
-    var kb      = phone.querySelector('.kb');
-    var toast   = phone.querySelector('.toast');
-    var arrow   = phone.querySelector('.arrow');
+  /* ---------------------------------------------- per-screen wiring
+     A "screen" is either a whole .phone or one .scr inside a multi phone.
+     Each screen owns its own fields, keyboard, toast, and action bar. */
+  function initScreen(root) {
+    var phone   = root.classList.contains('phone') ? root : root.closest('.phone');
+    var ta      = root.querySelector('textarea');
+    var ol      = root.querySelector('.ol-input');
+    var primary = ta || ol;
+    var kb      = root.querySelector('.kb');
+    var toast   = root.querySelector('.toast');
+    var arrow   = root.querySelector('.arrow');
     var toastTimer = null;
     var shift = false;
+    var active = primary;
 
     buildKeyboard(kb);
     var shiftKey = kb.querySelector('.shiftkey');
 
     function showToast(msg, dur) {
+      if (!toast) return;
       toast.textContent = msg;
       toast.classList.add('show');
       clearTimeout(toastTimer);
@@ -381,39 +724,44 @@ Intrinsic value: ~210 CAD base case on 15x FY27 FCF. Margin of safety is thin at
     }
 
     function syncText() {
-      phone.classList.toggle('has-text', ta.value.length > 0);
+      root.classList.toggle('has-text', primary.value.length > 0);
     }
 
     function insert(ch) {
-      var s = (ta.selectionStart != null) ? ta.selectionStart : ta.value.length;
-      var e = (ta.selectionEnd   != null) ? ta.selectionEnd   : s;
-      ta.setRangeText(ch, s, e, 'end');
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      if (active.maxLength > 0 && active.value.length + ch.length > active.maxLength) return;
+      var s = (active.selectionStart != null) ? active.selectionStart : active.value.length;
+      var e = (active.selectionEnd   != null) ? active.selectionEnd   : s;
+      active.setRangeText(ch, s, e, 'end');
+      active.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function backspace() {
-      var s = (ta.selectionStart != null) ? ta.selectionStart : ta.value.length;
-      var e = (ta.selectionEnd   != null) ? ta.selectionEnd   : s;
+      var s = (active.selectionStart != null) ? active.selectionStart : active.value.length;
+      var e = (active.selectionEnd   != null) ? active.selectionEnd   : s;
       if (s === e) {
-        if (s > 0) ta.setRangeText('', s - 1, s, 'end');
+        if (s > 0) active.setRangeText('', s - 1, s, 'end');
       } else {
-        ta.setRangeText('', s, e, 'end');
+        active.setRangeText('', s, e, 'end');
       }
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
+      active.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    /* keyboard open / close follows the textarea focus. Open is also wired to
+    /* keyboard open / close follows field focus. Open is also wired to
        pointerdown/click (and close is done explicitly in Done/Close)
        because Chrome defers focus/blur events while the document is unfocused. */
-    function openKb()  { phone.classList.add('kb-open'); }
-    function closeKb() { phone.classList.remove('kb-open'); }
-    ta.addEventListener('focus', openKb);
-    ta.addEventListener('pointerdown', openKb);
-    ta.addEventListener('click', openKb);
-    ta.addEventListener('blur', closeKb);
-    ta.addEventListener('input', syncText);
+    function openKb()  { root.classList.add('kb-open'); }
+    function closeKb() { root.classList.remove('kb-open'); }
 
-    /* mock keyboard: never steal focus from the textarea */
+    [ta, ol].forEach(function (f) {
+      if (!f) return;
+      f.addEventListener('focus',       function () { active = f; openKb(); });
+      f.addEventListener('pointerdown', function () { active = f; openKb(); });
+      f.addEventListener('click',       function () { active = f; openKb(); });
+      f.addEventListener('blur', closeKb);
+      f.addEventListener('input', syncText);
+    });
+
+    /* mock keyboard: never steal focus from the fields */
     function keepFocus(e) {
       e.preventDefault();
       var k = e.target.closest ? e.target.closest('.key, .done') : null;
@@ -429,9 +777,13 @@ Intrinsic value: ~210 CAD base case on 15x FY27 FCF. Margin of safety is thin at
       var k = e.target.closest ? e.target.closest('[data-key]') : null;
       if (!k) return;
       var key = k.dataset.key;
-      if (key === 'done')   { closeKb(); ta.blur(); return; }
+      if (key === 'done')   { closeKb(); active.blur(); return; }
       if (key === 'bksp')   { backspace(); return; }
-      if (key === 'return') { insert('\n'); return; }
+      if (key === 'return') {
+        /* single-line field: return commits instead of inserting a newline */
+        if (active === ol) { closeKb(); active.blur(); return; }
+        insert('\n'); return;
+      }
       if (key === 'space')  { insert(' '); return; }
       if (key === '123')    { return; } /* visual only */
       if (key === 'shift') {
@@ -455,50 +807,95 @@ Intrinsic value: ~210 CAD base case on 15x FY27 FCF. Margin of safety is thin at
       btn.addEventListener('mousedown',   function (e) { e.preventDefault(); });
     }
 
-    var closeBtn = phone.querySelector('.js-close');
-    quiet(closeBtn);
-    closeBtn.addEventListener('click', function () { closeKb(); ta.blur(); });
+    var closeBtn = root.querySelector('.js-close');
+    if (closeBtn) {
+      quiet(closeBtn);
+      closeBtn.addEventListener('click', function () { closeKb(); active.blur(); });
+    }
 
     quiet(arrow);
     arrow.addEventListener('click', function () {
-      if (ta.value.length > 0) showToast('Saved →');
+      if (root.dataset.arrow === 'next') {
+        closeKb(); active.blur();
+        phone.classList.add('page2');
+        return;
+      }
+      if (primary.value.length > 0) showToast('Saved →');
     });
+
+    /* back button navigates on the one-liner page */
+    var backBtn = root.querySelector('.back');
+    if (backBtn && root.dataset.back === 'prev') {
+      quiet(backBtn);
+      backBtn.addEventListener('click', function () {
+        closeKb(); active.blur();
+        phone.classList.remove('page2');
+      });
+    }
 
     /* copy: grab the whole case, e.g. to paste into an AI for further digging */
-    var copyBtn = phone.querySelector('.js-copy');
-    quiet(copyBtn);
-    copyBtn.addEventListener('click', function () {
-      if (!ta.value.length) { showToast('Nothing to copy yet'); return; }
-      var text = ta.value;
-      function fallbackCopy() {
-        ta.focus();
-        ta.select();
-        try { document.execCommand('copy'); showToast('Copied to clipboard'); }
-        catch (err) { showToast('Copy failed'); }
-        ta.setSelectionRange(text.length, text.length);
-      }
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(
-          function () { showToast('Copied to clipboard'); },
-          fallbackCopy
-        );
-      } else {
-        fallbackCopy();
-      }
-    });
+    var copyBtn = root.querySelector('.js-copy');
+    if (copyBtn) {
+      quiet(copyBtn);
+      copyBtn.addEventListener('click', function () {
+        if (!ta.value.length) { showToast('Nothing to copy yet'); return; }
+        var text = ta.value;
+        function fallbackCopy() {
+          ta.focus();
+          ta.select();
+          try { document.execCommand('copy'); showToast('Copied to clipboard'); }
+          catch (err) { showToast('Copy failed'); }
+          ta.setSelectionRange(text.length, text.length);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            function () { showToast('Copied to clipboard'); },
+            fallbackCopy
+          );
+        } else {
+          fallbackCopy();
+        }
+      });
+    }
 
-    /* clear: wipe the whole case in one tap (archive notice fires once) */
-    var clearBtn = phone.querySelector('.js-clear');
-    quiet(clearBtn);
-    clearBtn.addEventListener('click', function () {
-      ta.value = '';
-      ta.dispatchEvent(new Event('input', { bubbles: true }));
-    });
+    /* clear: wipe the whole case silently */
+    var clearBtn = root.querySelector('.js-clear');
+    if (clearBtn) {
+      quiet(clearBtn);
+      clearBtn.addEventListener('click', function () {
+        ta.value = '';
+        ta.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+
+    /* one-liner extras: live counter + dashboard preview */
+    if (ol) {
+      var count = root.querySelector('.ol-count');
+      var dp = root.closest('.cell').querySelector('.dp-one');
+      var updateOl = function () {
+        if (count) count.textContent = ol.value.length + ' / ' + ol.maxLength;
+        if (dp) {
+          if (ol.value.trim().length) {
+            dp.textContent = ol.value;
+            dp.classList.remove('empty');
+          } else {
+            dp.textContent = 'Your one-liner will appear here.';
+            dp.classList.add('empty');
+          }
+        }
+      };
+      ol.addEventListener('input', updateOl);
+      updateOl();
+    }
 
     syncText();
   }
 
-  document.querySelectorAll('.phone').forEach(initPhone);
+  document.querySelectorAll('.phone').forEach(function (p) {
+    var scrs = p.querySelectorAll('.scr');
+    if (scrs.length) scrs.forEach(initScreen);
+    else initScreen(p);
+  });
 })();
 </script>
 
